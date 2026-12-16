@@ -607,6 +607,13 @@ class CallEmailViewSet(viewsets.GenericViewSet, mixins.CreateModelMixin, mixins.
     def common_save(self, instance, request, draft=False):
         try:
             with transaction.atomic():
+
+                if not instance.can_user_action(request.user.id): #to reach here user has access to record via qs but cannot edit
+                    raise serializers.ValidationError(f"User not authorised to edit record (Number: [{instance.number}] Status: [{instance.status}] With Group: [{instance.allocated_group.name if instance.allocated_group else None}])")
+
+                if instance.status == CallEmail.STATUS_CLOSED:
+                    raise serializers.ValidationError(f"Record closed and cannot be edited.")
+
                 request_data = request.data
 
                 if (
@@ -649,7 +656,15 @@ class CallEmailViewSet(viewsets.GenericViewSet, mixins.CreateModelMixin, mixins.
     def workflow_action(self, request, *args, **kwargs):
         try:
             with transaction.atomic():
+
                 instance = self.get_object()
+
+                if not instance.can_user_action(request.user.id): #to reach here user has access to record via qs but cannot edit
+                    raise serializers.ValidationError(f"User not authorised to update record (Number: [{instance.number}] Status: [{instance.status}] With Group: [{instance.allocated_group.name if instance.allocated_group else None}])")
+
+                if instance.status == CallEmail.STATUS_CLOSED:
+                    raise serializers.ValidationError(f"Record already closed.")
+                
                 comms_log_id = request.data.get('call_email_comms_log_id')
                 if comms_log_id and comms_log_id != 'null':
                     workflow_entry = instance.comms_logs.get(

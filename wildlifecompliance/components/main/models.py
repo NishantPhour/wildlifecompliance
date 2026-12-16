@@ -543,6 +543,9 @@ class ComplianceManagementSystemGroup(models.Model):
     def get_members(self):
         return [perm.emailuser for perm in self.compliancemanagementsystemgrouppermission_set.exclude(emailuser=None)]
 
+    def get_member_ids(self):
+        return list(self.compliancemanagementsystemgrouppermission_set.exclude(emailuser=None).values_list('emailuser_id', flat=True))
+
     def add_member(self, user):
         ComplianceManagementSystemGroupPermission.objects.create(group=self,emailuser=user)
 
