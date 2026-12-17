@@ -384,9 +384,10 @@ export const callemailStore = {
                     try {
                         savedCallEmail = await fetch_util.fetchUrl(draftUrl, {method:'POST', body:JSON.stringify(payload)})
                     }catch(err) {
+                        console.log(err)
                         await swal.fire({
                             title: 'Error',
-                            html: helpers.formatError(err),
+                            html: err,
                             icon: "error",
                         })
                     }
@@ -399,8 +400,8 @@ export const callemailStore = {
                         savedCallEmail = await fetch_util.fetchUrl(fetchUrl, {method:"PUT",body:JSON.stringify(payload)});
                     }catch(err) {
                         await swal.fire({
-                            title: 'Mandatory Field',
-                            html: err.message,
+                            title: 'Error',
+                            html: err,
                             icon: "error",
                         })
                     }
@@ -409,6 +410,17 @@ export const callemailStore = {
                 await dispatch("setCallEmail", savedCallEmail);
                 callId = savedCallEmail.id;
 
+                if (crud === 'duplicate') {
+                    return window.location.href = "/internal/call_email/" + callId;
+                }
+                else if (crud !== 'create') {
+                    if (!internal) {
+                        await swal.fire("Saved", "The record has been saved", "success");
+                    } else {
+                        return savedCallEmail;
+                    }
+                }
+
             } catch (err) {
                 if (internal) {
                     return err;
@@ -416,16 +428,7 @@ export const callemailStore = {
                     await swal.fire("Error", "There was an error saving the record", "error");
                 }
             }
-            if (crud === 'duplicate') {
-                return window.location.href = "/internal/call_email/" + callId;
-            }
-            else if (crud !== 'create') {
-                if (!internal) {
-                    await swal.fire("Saved", "The record has been saved", "success");
-                } else {
-                    return savedCallEmail;
-                }
-            }
+            
             return savedCallEmail;
         },
         setAllocatedGroupList({ commit }, data) {
