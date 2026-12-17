@@ -583,29 +583,13 @@ class CallEmailSerializer(serializers.ModelSerializer):
     def get_current_user_id(self, obj):
         return self.context.get('request', {}).user.id
 
-    #TODO optimise this
     def get_user_in_group(self, obj):
         user_id = self.context.get('request', {}).user.id
+        return obj.user_in_group(user_id)
 
-        if obj.allocated_group:
-           for member in obj.allocated_group.get_members():
-               if user_id == member.id:
-                  return True
-        
-        return False
-
-    #TODO optimise this
     def get_can_user_action(self, obj):
         user_id = self.context.get('request', {}).user.id
-
-        if user_id == obj.assigned_to_id:
-            return True
-        elif obj.allocated_group and not obj.assigned_to_id:
-           for member in obj.allocated_group.get_members():
-               if user_id == member.id:
-                  return True
-        
-        return False
+        return obj.can_user_action(user_id)
 
     def get_allocated_group(self, obj):
         allocated_group = [{
@@ -643,28 +627,11 @@ class CallEmailSerializer(serializers.ModelSerializer):
 
     def get_can_user_edit_form(self, obj):
         user_id = self.context.get('request', {}).user.id
-
-        if obj.status == 'draft':
-            if user_id == obj.assigned_to_id:
-                return True
-            elif obj.allocated_group and not obj.assigned_to_id:
-               for member in obj.allocated_group.get_members():
-                   if user_id == member.id:
-                      return True
-        
-        return False
+        return obj.can_user_edit_form(user_id)
 
     def get_can_user_search_person(self, obj):
         user_id = self.context.get('request', {}).user.id
-
-        if obj.status == 'open':
-            if user_id == obj.assigned_to_id:
-                return True
-            elif obj.allocated_group and not obj.assigned_to_id:
-               for member in obj.allocated_group.get_members():
-                   if user_id == member.id:
-                      return True
-        return False
+        return obj.can_user_search_person(user_id)
 
     def get_user_is_volunteer(self, obj):
         return is_compliance_management_volunteer(self.context.get('request'))

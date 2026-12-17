@@ -315,10 +315,11 @@ export default {
                   this.$router.push({ name: 'internal-call-email-dash' });
               }
           } catch(err) {
-              let error_message = helpers.formatError(err)
+              console.log(err)
+              let error_message = err;
               this.errorResponse = 'Error:' + error_message;
               await swal.fire({
-                  title: 'Mandatory Field',
+                  title: 'Error',
                   text: error_message,
                   icon: "error",
               })

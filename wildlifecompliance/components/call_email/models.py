@@ -387,7 +387,7 @@ class CallEmail(RevisionedMixin):
     def __str__(self):
         return 'ID: {0}, Status: {1}, Number: {2}, Caller: {3}, Assigned To: {4}' \
             .format(self.id, self.status, self.number, self.caller, self.assigned_to)
-    
+
     # Prefix "C" char to CallEmail number.
     def save(self, *args, **kwargs):
         
@@ -396,7 +396,25 @@ class CallEmail(RevisionedMixin):
             new_number_id = 'C{0:06d}'.format(self.pk)
             self.number = new_number_id
             self.save()
-        
+
+    def user_in_group(self, user_id):
+        return self.allocated_group and user_id in self.allocated_group.get_member_ids()
+    
+    def can_user_action(self, user_id):
+        return user_id and (
+            user_id == self.assigned_to_id or self.user_in_group(user_id)
+        )
+
+    def can_user_edit_form(self, user_id):
+        return self.status == self.STATUS_DRAFT and user_id and (
+            user_id == self.assigned_to_id or self.user_in_group(user_id)
+        )
+
+    def can_user_search_person(self, user_id):
+        return self.status == self.STATUS_OPEN and user_id and (
+            user_id == self.assigned_to_id or self.user_in_group(user_id)
+        )
+     
     @property
     def data(self):
         """ returns a queryset of form data records attached to CallEmail (shortcut to ComplianceFormDataRecord related_name). """
