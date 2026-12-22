@@ -1,6 +1,6 @@
 ARG IMAGE_TAG
 ARG IMAGE_NAME
-FROM ghcr.io/dbca-wa/docker-apps-dev:ubuntu_2604_base_python_node AS builder_base_wls
+FROM ghcr.io/dbca-wa/docker-apps-dev:ubuntu_2604_base_python_node26 AS builder_base_wls
 ARG IMAGE_TAG
 ARG IMAGE_NAME
 RUN echo "Building version: $IMAGE_TAG for $IMAGE_NAME"
@@ -21,7 +21,7 @@ ENV SITE_PREFIX='wls-uat'
 ENV SITE_DOMAIN='dbca.wa.gov.au'
 ENV OSCAR_SHOP_NAME='Department of Biodiversity, Conservation and Attractions'
 ENV BPAY_ALLOWED=False
-ENV NODE_MAJOR=24
+ENV NODE_MAJOR=26
 
 # For app.js, manifest.js, vendor.js versioning (default value set to 0.0.0)
 ARG build_tag=0.0.0
