@@ -43,14 +43,12 @@ stages:
           --build-arg IMAGE_TAG="$(tagDate)-$(shortSha)" \
           --build-arg IMAGE_NAME="$(imageName)" \
           -t $(imageName):latest_seg \
-          -t $(imageName):$(tagDate)-$(shortSha) \
           -f $(Build.SourcesDirectory)/Dockerfile .
       displayName: 'Docker Build Main Image'     
 
     # 4. Push Main Image tags
     - bash: |
-        docker push $(imageName):latest_seg
-        docker push $(imageName):$(tagDate)-$(shortSha)
+        docker push $(imageName):latest_seg       
       displayName: 'Push Main Image'
 
     # 5. FIXED: Build Dev Image using native Bash
@@ -69,13 +67,33 @@ stages:
         docker push $(devImageName):wildlifecompliance_dev_latest_seg
         docker push $(devImageName):wildlifecompliance_dev_$(tagDate)-$(shortSha)
       displayName: 'Push Dev Image'
-
+      
     # 7. Purge images
     - script: |
         docker system prune -af
       displayName: 'Cleanup Docker space'   
 
-    # 8. Scan image
+    # 8. Build Prod Image using native 
+    - bash: |
+        export DOCKER_BUILDKIT=1
+        docker build \
+          --build-arg IMAGE_TAG="$(tagDate)-$(shortSha)" \
+          --build-arg IMAGE_NAME="$(imageName)" \
+          -t $(imageName):$(tagDate)-$(shortSha) \
+          -f $(Build.SourcesDirectory)/dockerprod/Dockerfile .
+      displayName: 'Docker Build Main Image'   
+
+    # 9. Push Main Image tags
+    - bash: |        
+        docker push $(imageName):$(tagDate)-$(shortSha)
+      displayName: 'Push Main Image'
+    
+    # 10. Purge images
+    - script: |
+        docker system prune -af
+      displayName: 'Cleanup Docker space'   
+    
+    # 11. Scan image
     - bash: |
         mkdir -p "$(Build.ArtifactStagingDirectory)"
         chmod 777 "$(Build.ArtifactStagingDirectory)"
