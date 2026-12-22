@@ -81,7 +81,7 @@ stages:
           --build-arg IMAGE_NAME="$(imageName)" \
           -t $(imageName):$(tagDate)-$(shortSha) \
           -f $(Build.SourcesDirectory)/dockerprod/Dockerfile .
-      displayName: 'Docker Build Main Image'   
+      displayName: 'Docker Prod Image'   
 
     # 9. Push Main Image tags
     - bash: |        
