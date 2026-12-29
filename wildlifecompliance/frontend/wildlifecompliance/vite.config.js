@@ -2,7 +2,6 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import path from 'path';
 import vueDevTools from 'vite-plugin-vue-devtools';
-import svgLoader from 'vite-svg-loader';
 
 const applicationNameShort = 'wildlifecompliance';
 const port = process.env.PORT ? parseInt(process.env.PORT) : 9052;
@@ -33,9 +32,6 @@ export default defineConfig(({ mode }) => {
         plugins: [
             vueDevTools(),
             vue(),
-            svgLoader({
-                defaultImport: 'url',
-            }),
         ],
         resolve: {
             alias: {
