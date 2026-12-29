@@ -152,6 +152,9 @@ ADD_REVERSION_ADMIN = True
 WSGI_APPLICATION = 'wildlifecompliance.wsgi.application'
 
 REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': (
+        'wildlifecompliance.api_permissions.AuthenticateAPIRequests',
+    ),
     'DEFAULT_RENDERER_CLASSES': (
         'rest_framework.renderers.JSONRenderer',
         'rest_framework_datatables.renderers.DatatablesRenderer',
