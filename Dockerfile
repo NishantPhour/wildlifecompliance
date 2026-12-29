@@ -92,6 +92,9 @@ USER root
 RUN wget -q https://raw.githubusercontent.com/dbca-wa/wagov_utils/refs/heads/main/wagov_utils/bin/package_cleanup_2604.sh -O /tmp/package_cleanup_2604.sh || true
 RUN chmod 755 /tmp/package_cleanup_2604.sh || true
 RUN /tmp/package_cleanup_2604.sh || true
+
+# 1. Preview what will be deleted (comment out after testing if desired)
+RUN find /app/ -type f -path "*/static/rest_framework/css/bootstrap.min.css" -print -delete 
 USER oim
 
 EXPOSE 8080
