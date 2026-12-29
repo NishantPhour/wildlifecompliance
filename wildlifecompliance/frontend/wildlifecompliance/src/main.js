@@ -64,7 +64,6 @@ var mapbox_access_token = '';
 
 const app = createApp(App);
 app.use(store);
-app.use(router);
 
 app.mixin({
     methods: {
@@ -88,7 +87,10 @@ app.mixin({
 app.component('renderer-block', RendererBlock);
 app.component('compliance-renderer-block', ComplianceRendererBlock);
 
-router.isReady().then(() => app.mount('#app'));
+if (window.location.pathname !== '/') {
+    app.use(router);
+    router.isReady().then(() => app.mount('#app'));
+}
 
 const fetch = window.fetch;
 window.fetch = ((originalFetch) => {
